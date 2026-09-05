@@ -26,6 +26,15 @@ class CrisisProtocolData(BaseModel):
     grounding_offered: bool
 
 
+class AgentTraceData(BaseModel):
+    thought_process: str
+    tools_invoked: List[Dict[str, Any]]
+    cognitive_distortions: List[str]
+    provider_used: str
+    model_name: str
+    selected_grounding: Optional[str] = None
+
+
 class MessageResponse(BaseModel):
     message_id: str
     conversation_id: str
@@ -36,6 +45,7 @@ class MessageResponse(BaseModel):
     risk_score: float
     crisis_triggered: bool
     crisis_protocol: Optional[CrisisProtocolData] = None
+    agent_trace: Optional[AgentTraceData] = None
     timestamp: datetime
 
 

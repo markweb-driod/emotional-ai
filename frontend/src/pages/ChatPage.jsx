@@ -3,7 +3,8 @@ import { api } from '../services/api';
 import EmotionBadge from '../components/chat/EmotionBadge';
 import CrisisBanner from '../components/chat/CrisisBanner';
 import GroundingModal from '../components/chat/GroundingModal';
-import { Send, Plus, Trash2, Bot, User, Wind, ShieldAlert, Sparkles, RefreshCw } from 'lucide-react';
+import AgentThoughtTrace from '../components/chat/AgentThoughtTrace';
+import { Send, Plus, Trash2, Bot, User, Wind, ShieldAlert, Sparkles, RefreshCw, BrainCircuit } from 'lucide-react';
 
 export default function ChatPage({ onOpenEmergency }) {
   const [conversations, setConversations] = useState([]);
@@ -100,6 +101,7 @@ export default function ChatPage({ onOpenEmergency }) {
         sender: 'assistant',
         content: response.response,
         timestamp: response.timestamp,
+        agent_trace: response.agent_trace,
       };
 
       // Tag the user message with detected ML results
@@ -310,6 +312,11 @@ export default function ChatPage({ onOpenEmergency }) {
                       </span>
                     )}
                   </div>
+                )}
+
+                {/* Render Agent Thought Process for Assistant Message */}
+                {msg.sender === 'assistant' && msg.agent_trace && (
+                  <AgentThoughtTrace trace={msg.agent_trace} />
                 )}
 
                 <span className="text-[10px] text-slate-400 mt-1 block px-1">

@@ -150,3 +150,59 @@ def get_audit_logs(
     """Provides security audit log trail."""
     logs = db.query(AuditLog).order_by(desc(AuditLog.timestamp)).limit(limit).all()
     return logs
+
+
+@router.get("/ai-config")
+def get_ai_config(admin: User = Depends(get_current_admin)):
+    """Returns status of connected LLM engines."""
+    import os
+    from app.core.config import settings
+
+    gemini_key = os.getenv("GEMINI_API_KEY") or settings.GEMINI_API_KEY
+    openai_key = os.getenv("OPENAI_API_KEY") or settings.OPENAI_API_KEY
+
+    active_provider = "Autonomous ReAct Agent (Offline)"
+    if gemini_key:
+        active_provider = "Google Gemini (gemini-1.5-flash)"
+    elif openai_key:
+        active_provider = "OpenAI (gpt-4o-mini)"
+
+    return {
+        "active_provider": active_provider,
+        "gemini_configured": bool(gemini_key),
+        "gemini_masked_key": f"{gemini_key[:4]}...{gemini_key[-4:]}" if len(gemini_key) > 8 else ("Configured" if gemini_key else "Not set"),
+        "openai_configured": bool(openai_key),
+        "openai_masked_key": f"{openai_key[:4]}...{openai_key[-4:]}" if len(openai_key) > 8 else ("Configured" if openai_key else "Not set"),
+        "react_agent_status": "Active & Ready"
+    }
+
+
+@router.post("/ai-config")
+def update_ai_config(
+    payload: dict,
+    admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db)
+):
+    """Allows administrators to configure live API keys for Gemini or OpenAI."""
+    import os
+    from app.core.config import settings
+
+    if "gemini_api_key" in payload and payload["gemini_api_key"]:
+        key = payload["gemini_api_key"].strip()
+        os.environ["GEMINI_API_KEY"] = key
+        settings.GEMINI_API_KEY = key
+
+    if "openai_api_key" in payload and payload["openai_api_key"]:
+        key = payload["openai_api_key"].strip()
+        os.environ["OPENAI_API_KEY"] = key
+        settings.OPENAI_API_KEY = key
+
+    audit = AuditLog(
+        user_id=admin.id,
+        event_type="ADMIN_AI_CONFIG_UPDATED",
+        details="Updated LLM Provider credentials"
+    )
+    db.add(audit)
+    db.commit()
+
+    return {"status": "success", "message": "AI configuration updated successfully."}

@@ -16,8 +16,9 @@ from app.db.models import (
 from app.ml.classifier_service import ml_service
 from app.ai.decision_engine import decision_engine
 from app.ai.response_generator import response_generator
+from app.ai.agent import therapeutic_agent
 from app.services.crisis_service import crisis_service
-from app.schemas.chat import MessageResponse, CrisisProtocolData, ResourceBrief
+from app.schemas.chat import MessageResponse, CrisisProtocolData, ResourceBrief, AgentTraceData
 
 
 class ConversationService:
@@ -101,14 +102,18 @@ class ConversationService:
             for m in reversed(past_msgs)
         ]
 
-        # 6. Generate Response
-        assistant_reply = response_generator.generate_response(
+        # 6. Generate Response via Autonomous Therapeutic Agent
+        agent_result = therapeutic_agent.run(
+            db=db,
             user_message=user_text,
             emotion=emotion_name,
-            confidence=emotion_conf,
+            emotion_confidence=emotion_conf,
             strategy=strategy,
-            conversation_history=history
+            conversation_history=history,
+            country="Nigeria"
         )
+        assistant_reply = agent_result["response"]
+        agent_trace_data = agent_result.get("agent_trace")
 
         # 7. Persist to Database
         # User Message
@@ -172,6 +177,17 @@ class ConversationService:
                 grounding_offered=strategy["grounding_offered"]
             )
 
+        agent_trace_obj = None
+        if agent_trace_data:
+            agent_trace_obj = AgentTraceData(
+                thought_process=agent_trace_data["thought_process"],
+                tools_invoked=agent_trace_data["tools_invoked"],
+                cognitive_distortions=agent_trace_data["cognitive_distortions"],
+                provider_used=agent_trace_data["provider_used"],
+                model_name=agent_trace_data["model_name"],
+                selected_grounding=agent_trace_data.get("selected_grounding")
+            )
+
         return MessageResponse(
             message_id=assistant_msg.id,
             conversation_id=convo.id,
@@ -182,6 +198,7 @@ class ConversationService:
             risk_score=risk_score,
             crisis_triggered=(strategy["level"] >= 2),
             crisis_protocol=crisis_protocol_obj,
+            agent_trace=agent_trace_obj,
             timestamp=assistant_msg.timestamp
         )
 

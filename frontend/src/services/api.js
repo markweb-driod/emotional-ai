@@ -174,4 +174,15 @@ export const api = {
   async getAuditLogs(limit = 50) {
     return this.request(`/admin/audit-logs?limit=${limit}`);
   },
+
+  async getAiConfig() {
+    return this.request('/admin/ai-config');
+  },
+
+  async updateAiConfig(config) {
+    return this.request('/admin/ai-config', {
+      method: 'POST',
+      body: JSON.stringify(config),
+    });
+  },
 };

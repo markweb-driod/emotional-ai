@@ -14,15 +14,23 @@ import {
   RefreshCw,
   Clock,
   ShieldCheck,
-  Lock
+  Lock,
+  Cpu,
+  Key,
+  Save,
+  Bot
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview', 'incidents', 'resources', 'audit'
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview', 'incidents', 'resources', 'audit', 'ai_config'
   const [metrics, setMetrics] = useState(null);
   const [crisisEvents, setCrisisEvents] = useState([]);
   const [resources, setResources] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
+  const [aiConfig, setAiConfig] = useState(null);
+  const [geminiInput, setGeminiInput] = useState('');
+  const [openaiInput, setOpenaiInput] = useState('');
+  const [aiSaveMessage, setAiSaveMessage] = useState('');
   const [loading, setLoading] = useState(true);
 
   // New resource modal state
@@ -39,16 +47,18 @@ export default function AdminDashboardPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [dash, events, resList, logs] = await Promise.all([
+      const [dash, events, resList, logs, ai] = await Promise.all([
         api.getAdminDashboard(),
         api.getAdminCrisisEvents(),
         api.getResources(),
         api.getAuditLogs(30),
+        api.getAiConfig().catch(() => null),
       ]);
       setMetrics(dash);
       setCrisisEvents(events);
       setResources(resList);
       setAuditLogs(logs);
+      if (ai) setAiConfig(ai);
     } catch (err) {
       console.error('Failed to fetch admin data:', err);
     } finally {
@@ -100,6 +110,23 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleSaveAiConfig = async (e) => {
+    e.preventDefault();
+    setAiSaveMessage('');
+    try {
+      await api.updateAiConfig({
+        gemini_api_key: geminiInput,
+        openai_api_key: openaiInput,
+      });
+      setAiSaveMessage('AI Agent credentials updated and activated successfully!');
+      setGeminiInput('');
+      setOpenaiInput('');
+      loadData();
+    } catch (err) {
+      alert('Failed to update AI config: ' + err.message);
+    }
+  };
+
   if (loading) {
     return <div className="max-w-7xl mx-auto px-4 py-16 text-center text-xs text-slate-400">Loading administrative monitoring console...</div>;
   }
@@ -139,6 +166,7 @@ export default function AdminDashboardPage() {
           { key: 'overview', label: 'Surveillance Overview', icon: Activity },
           { key: 'incidents', label: `Crisis Incidents (${stats.open_crisis_events} Open)`, icon: AlertTriangle },
           { key: 'resources', label: 'Resource Directory', icon: BookOpen },
+          { key: 'ai_config', label: 'AI Agent Engine & LLMs', icon: Cpu },
           { key: 'audit', label: 'Security Audit Logs', icon: History },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -409,6 +437,129 @@ export default function AdminDashboardPage() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Tab 5: AI Agent Engine & LLM Configuration */}
+      {activeTab === 'ai_config' && (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden p-6 space-y-6">
+          <div className="border-b border-slate-100 pb-4">
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <Cpu className="w-5 h-5 text-teal-600" />
+              <span>Autonomous AI Agent Engine & Model Providers</span>
+            </h3>
+            <p className="text-xs text-slate-500 mt-1">
+              Connect external LLM models (Google Gemini or OpenAI) or use the autonomous offline Clinical ReAct Agent.
+            </p>
+          </div>
+
+          {aiSaveMessage && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+              {aiSaveMessage}
+            </div>
+          )}
+
+          {/* Active Model Status */}
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Currently Active AI Agent Engine</span>
+              <p className="text-sm font-bold text-teal-800 mt-0.5 flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                {aiConfig?.active_provider || 'Autonomous ReAct Agent (Offline)'}
+              </p>
+            </div>
+            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shadow-2xs">
+              ReAct Loop: Active
+            </span>
+          </div>
+
+          {/* Provider Cards */}
+          <form onSubmit={handleSaveAiConfig} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              
+              {/* Google Gemini */}
+              <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs">
+                      G
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-xs text-slate-900">Google Gemini</h4>
+                      <p className="text-[10px] text-slate-400">gemini-1.5-flash / gemini-2.0-flash</p>
+                    </div>
+                  </div>
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                    aiConfig?.gemini_configured ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'
+                  }`}>
+                    {aiConfig?.gemini_configured ? 'Active' : 'Unset'}
+                  </span>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                    Gemini API Key {aiConfig?.gemini_configured && `(${aiConfig.gemini_masked_key})`}
+                  </label>
+                  <input
+                    type="password"
+                    value={geminiInput}
+                    onChange={(e) => setGeminiInput(e.target.value)}
+                    placeholder="Enter new Gemini API key..."
+                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* OpenAI */}
+              <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-xs">
+                      O
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-xs text-slate-900">OpenAI</h4>
+                      <p className="text-[10px] text-slate-400">gpt-4o-mini / gpt-4o</p>
+                    </div>
+                  </div>
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                    aiConfig?.openai_configured ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'
+                  }`}>
+                    {aiConfig?.openai_configured ? 'Active' : 'Unset'}
+                  </span>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                    OpenAI API Key {aiConfig?.openai_configured && `(${aiConfig.openai_masked_key})`}
+                  </label>
+                  <input
+                    type="password"
+                    value={openaiInput}
+                    onChange={(e) => setOpenaiInput(e.target.value)}
+                    placeholder="Enter new OpenAI API key..."
+                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                  />
+                </div>
+              </div>
+
+            </div>
+
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
+              <span>Local Ollama Support: http://localhost:11434/api/chat</span>
+              <span className="font-semibold text-teal-700">Zero-Token Offline Mode Ready</span>
+            </div>
+
+            <div className="flex justify-end pt-2">
+              <button
+                type="submit"
+                className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition-colors"
+              >
+                <Save className="w-4 h-4" />
+                <span>Save & Activate Provider Credentials</span>
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
