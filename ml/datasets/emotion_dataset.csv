@@ -1,0 +1,94 @@
+text,emotion
+"I finally passed my exams and got accepted into the program!",joy
+"Today was such a wonderful day spent with my best friends.",joy
+"I'm feeling really grateful and happy about how things turned out.",joy
+"We celebrated my sister's birthday and it was full of laughter.",joy
+"I feel so energized and optimistic about the future.",joy
+"I achieved my fitness goals today and feel amazing.",joy
+"Everything went smoothly with the project presentation.",joy
+"It brought a genuine smile to my face when they thanked me.",joy
+"I feel proud of what I accomplished this week.",joy
+"I woke up feeling joyful and at peace with myself.",joy
+"I can't stop crying and I feel like everything is falling apart.",sadness
+"It feels like a dark cloud has settled over my entire life.",sadness
+"I feel an overwhelming emptiness inside that won't go away.",sadness
+"I miss how things used to be and it breaks my heart.",sadness
+"I spent the whole afternoon crying in bed.",sadness
+"Nothing brings me comfort anymore, everything feels sorrowful.",sadness
+"I feel deeply hurt by what happened between us.",sadness
+"A heavy weight of grief has been resting on my chest.",sadness
+"I feel hopeless and utterly defeated by these circumstances.",sadness
+"The sadness is so intense today that it's hard to get out of bed.",sadness
+"I am so furious at how unfairly I was treated today.",anger
+"It infuriates me that nobody listened when I raised the concern.",anger
+"I feel an explosive rage building inside me.",anger
+"How could they betray my trust like that after everything?",anger
+"I'm sick and tired of being taken advantage of by everyone.",anger
+"I feel like screaming at the top of my lungs out of frustration.",anger
+"Their sheer disrespect makes my blood boil.",anger
+"I'm so angry I can barely speak without lashing out.",anger
+"I feel bitter and resentful towards my supervisor.",anger
+"I was cheated out of my hard work and it makes me mad.",anger
+"I am so angry and furious at what happened.",anger
+"I am furious and full of rage.",anger
+"I feel so angry right now.",anger
+"I'm terrified that something catastrophic is going to happen.",fear
+"The dread of what tomorrow might bring is paralyzing me.",fear
+"I'm so frightened of losing everything I care about.",fear
+"A chilling sense of terror washes over me whenever the phone rings.",fear
+"I can't shake this dreadful feeling that danger is right around the corner.",fear
+"I feel so vulnerable, exposed, and scared of being harmed.",fear
+"The thought of facing them fills me with absolute terror.",fear
+"I am deeply afraid that my illness has returned.",fear
+"Fear is gripping my throat and I'm trembling.",fear
+"I feel completely unprotected and frightened of what comes next.",fear
+"My heart won't stop racing and my chest feels so tight.",anxiety
+"I keep overthinking every single detail and I cannot calm down.",anxiety
+"I feel a constant jittery nervousness like I'm on edge.",anxiety
+"Panic is setting in and I feel like I can't catch my breath.",anxiety
+"I have this chronic apprehension that I'm going to ruin everything.",anxiety
+"My thoughts are spinning a mile a minute with worst-case scenarios.",anxiety
+"I'm restless, fidgety, and constantly anticipating disaster.",anxiety
+"Social situations make my stomach turn with severe social anxiety.",anxiety
+"I woke up in a state of sheer panic with rapid palpitations.",anxiety
+"I feel paralyzed by worry about my future and upcoming decisions.",anxiety
+"I have so many deadlines piled up that I'm completely overwhelmed.",stress
+"I'm burning the candle at both ends and my body is exhausted.",stress
+"The pressure at work is becoming completely unbearable.",stress
+"I haven't slept properly in days because my to-do list is endless.",stress
+"I'm under so much tension that my neck and shoulders ache constantly.",stress
+"I can't cope with all the demands being placed on me right now.",stress
+"Balancing family obligations and studies is pushing me to the brink.",stress
+"I'm suffering from severe burnout and mental exhaustion.",stress
+"Every little task feels like an insurmountable mountain today.",stress
+"The workload is crushing me and I don't have a second to breathe.",stress
+"Nobody calls, nobody visits, and I feel utterly abandoned.",loneliness
+"I can be in a crowded room and still feel completely isolated.",loneliness
+"I have no one to talk to about the things that really matter.",loneliness
+"The silence in my apartment is deafening, I feel so disconnected.",loneliness
+"I feel like an invisible ghost who wouldn't be missed by anyone.",loneliness
+"It hurts realizing that you don't have a single genuine friend.",loneliness
+"I've been feeling deeply solitary and alienated from everyone.",loneliness
+"I just wish there was someone who understood what I'm going through.",loneliness
+"I spend every weekend alone with nobody to share my life with.",loneliness
+"The feeling of isolation has become a chronic ache in my chest.",loneliness
+"The meeting is scheduled for 3 PM in conference room B.",neutral
+"I had a sandwich for lunch and drank a glass of water.",neutral
+"Today is Tuesday and the weather is partly cloudy.",neutral
+"Can you explain how this application works?",neutral
+"I need to buy some groceries on my way home this evening.",neutral
+"What are the system requirements for running the software?",neutral
+"I usually take the bus around 8 in the morning.",neutral
+"The package arrived this morning via regular mail.",neutral
+"I am just checking in to see what features are available.",neutral
+"The report has five sections and covers the third quarter.",neutral
+"I feel in severe emotional agony and I cannot bear this torment.",distress
+"Everything is falling apart around me and I'm in intense mental pain.",distress
+"I'm suffering so deeply inside that words can't even describe it.",distress
+"My mental anguish is so acute right now, I need some grounding.",distress
+"I feel shattered emotionally, like I can't piece myself back together.",distress
+"This acute grief and suffering is completely suffocating me.",distress
+"I am in total inner turmoil and experiencing severe distress.",distress
+"The emotional pain feels too unbearable for my mind to hold.",distress
+"I feel entirely broken and plunged into emotional despair.",distress
+"I'm reaching out because I am in deep emotional distress right now.",distress
