@@ -3,6 +3,7 @@
 
 from typing import List, Optional, Dict, Any
 from datetime import datetime, timezone
+import json
 from sqlalchemy.orm import Session
 
 from app.db.models import (
@@ -148,7 +149,8 @@ class ConversationService:
             conversation_id=convo.id,
             sender="assistant",
             content=assistant_reply,
-            timestamp=datetime.now(timezone.utc)
+            timestamp=datetime.now(timezone.utc),
+            metadata_json=json.dumps(agent_trace_data) if agent_trace_data else None
         )
         db.add(assistant_msg)
         db.commit()

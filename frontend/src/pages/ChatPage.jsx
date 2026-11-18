@@ -203,15 +203,21 @@ export default function ChatPage({ onOpenEmergency }) {
         
         {/* Top Chat Bar */}
         <div className="px-4 sm:px-6 py-3 border-b border-slate-100 flex items-center justify-between bg-white z-10">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center">
-              <Bot className="w-4 h-4" />
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-teal-500 text-white flex items-center justify-center shadow-xs">
+              <Bot className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800">SereneMind AI Companion</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-bold text-slate-800">SereneMind AI Companion</h2>
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shadow-2xs">
+                  <Sparkles className="w-2.5 h-2.5 text-blue-500" />
+                  Google Gemini (Active)
+                </span>
+              </div>
               <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                Active listening & Crisis Guard active
+                Active listening & Clinical Guard active
               </p>
             </div>
           </div>

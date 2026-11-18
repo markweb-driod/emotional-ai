@@ -19,8 +19,11 @@ class LLMProvider:
         model_name: str = "gemini-1.5-flash"
     ) -> str:
         """Invokes Google Gemini API via Generative Language REST endpoint."""
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
-        
+        candidate_models = [model_name]
+        for fallback in ["gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-3.1-flash-lite", "gemini-2.0-flash"]:
+            if fallback not in candidate_models:
+                candidate_models.append(fallback)
+
         contents = []
         if history:
             for item in history[-6:]:
@@ -40,15 +43,30 @@ class LLMProvider:
             }
         }
 
-        res = requests.post(url, json=payload, timeout=12)
-        res.raise_for_status()
-        data = res.json()
-        candidates = data.get("candidates", [])
-        if candidates:
-            parts = candidates[0].get("content", {}).get("parts", [])
-            if parts:
-                return parts[0].get("text", "").strip()
-        raise ValueError("Empty response from Google Gemini")
+        last_error = None
+        for m in candidate_models:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
+            try:
+                res = requests.post(url, json=payload, timeout=12)
+                if res.status_code == 200:
+                    data = res.json()
+                    candidates = data.get("candidates", [])
+                    if candidates:
+                        parts = candidates[0].get("content", {}).get("parts", [])
+                        if parts:
+                            return parts[0].get("text", "").strip(), m
+                elif res.status_code in [404, 429, 500, 503]:
+                    last_error = f"Model {m} returned status {res.status_code}, falling back to alternative Gemini model..."
+                    print(f"[*] {last_error}")
+                    continue
+                else:
+                    err_msg = res.text
+                    raise ValueError(f"Gemini API returned HTTP {res.status_code}: {err_msg}")
+            except requests.RequestException as e:
+                last_error = str(e)
+                continue
+
+        raise ValueError(f"Gemini invocation failed: {last_error or 'No candidate models succeeded'}")
 
     @staticmethod
     def call_openai(

@@ -486,7 +486,7 @@ export default function AdminDashboardPage() {
                     </div>
                     <div>
                       <h4 className="font-bold text-xs text-slate-900">Google Gemini</h4>
-                      <p className="text-[10px] text-slate-400">gemini-1.5-flash / gemini-2.0-flash</p>
+                      <p className="text-[10px] text-slate-400">gemini-2.5-flash / gemini-2.5-pro</p>
                     </div>
                   </div>
                   <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${

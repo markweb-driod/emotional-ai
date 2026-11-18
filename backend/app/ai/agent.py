@@ -107,16 +107,51 @@ class TherapeuticAgent:
             thought_parts.append(
                 f"Moderate emotional distress. Offer gentle validation, reflect feelings, and introduce {grounding_plan.get('exercise_type')}."
             )
-        else:
-            thought_parts.append(
-                "Normal emotional state. Maintain warm, empathetic dialogue and open curiosity."
-            )
+        # Check if user's name has been shared or established
+        has_name_established = False
+        known_name = None
+        for msg in (conversation_history or []):
+            text_l = msg.get("content", "").lower()
+            if msg.get("sender") == "user":
+                for prefix in ["my name is ", "i am called ", "call me ", "i'm called ", "my name's "]:
+                    if prefix in text_l:
+                        parts = text_l.split(prefix)
+                        if len(parts) > 1 and parts[1].strip():
+                            known_name = parts[1].split()[0].strip(".,!?:;\"'").capitalize()
+                            has_name_established = True
+                            break
+            if ("name or nickname" in text_l or "call you" in text_l) and msg.get("sender") == "assistant":
+                has_name_established = True
+
+        curr_text_l = user_message.lower()
+        for prefix in ["my name is ", "i am called ", "call me ", "i'm called ", "my name's "]:
+            if prefix in curr_text_l:
+                parts = curr_text_l.split(prefix)
+                if len(parts) > 1 and parts[1].strip():
+                    known_name = parts[1].split()[0].strip(".,!?:;\"'").capitalize()
+                    has_name_established = True
+                    break
+
+        if has_name_established and known_name:
+            thought_parts.append(f"User identity: Known as {known_name}. Address user warmly by name.")
+        elif not has_name_established and risk_level != "CRITICAL":
+            thought_parts.append("Personalization: User's name is not yet established. Ask user what name or nickname they would like to be called, clarifying that sharing is completely optional if they prefer anonymity, to help personalize the conversation.")
 
         thought_process = " ".join(thought_parts)
 
         # -------------------------------------------------------------
         # STEP 3: Multi-Provider LLM Generation
         # -------------------------------------------------------------
+        name_instruction = ""
+        if not has_name_established and risk_level != "CRITICAL":
+            name_instruction = (
+                "Personalization Rule: Always ask what name or nickname the user would like you to call them. "
+                "Explicitly clarify that sharing their name is completely optional and they are welcome to stay anonymous, "
+                "but it helps make our conversation feel more personal and supportive. "
+            )
+        elif known_name:
+            name_instruction = f"Personalization Rule: Address the user warmly by their name ({known_name}). "
+
         system_instruction = (
             "You are SereneMind, an empathetic, highly responsible Clinical AI Companion for emotional well-being. "
             "You provide active listening, non-judgmental validation, and gentle cognitive reframing. "
@@ -124,6 +159,7 @@ class TherapeuticAgent:
             f"Triage Risk Level: {risk_level}. "
             f"Agent Clinical Thought: {thought_process}. "
             f"Prescribed Coping Tool: {grounding_plan.get('action_prompt', '')}. "
+            f"{name_instruction}"
             "Rules: Never give medical diagnoses, never prescribe medication, never give self-harm instructions. "
             "Keep replies compassionate, grounded, and concise (under 120 words)."
         )
@@ -132,24 +168,29 @@ class TherapeuticAgent:
         provider_used = "Autonomous ReAct Clinical Agent"
         model_name = "Clinical ReAct Engine (Offline)"
 
-        # 1. Try Google Gemini if key configured
+        # Check primary provider configuration
+        primary_provider = (os.getenv("PRIMARY_LLM_PROVIDER") or getattr(settings, "PRIMARY_LLM_PROVIDER", "gemini")).lower()
         gemini_key = os.getenv("GEMINI_API_KEY") or settings.GEMINI_API_KEY
-        if gemini_key:
+        gemini_model = os.getenv("GEMINI_MODEL") or getattr(settings, "GEMINI_MODEL", "gemini-flash-lite-latest")
+        openai_key = os.getenv("OPENAI_API_KEY") or settings.OPENAI_API_KEY
+        openai_model = os.getenv("OPENAI_MODEL") or getattr(settings, "OPENAI_MODEL", "gpt-4o-mini")
+
+        # 1. Primary: Google Gemini (if configured as primary or available)
+        if primary_provider == "gemini" and gemini_key:
             try:
-                response_text = llm_provider.call_gemini(
+                response_text, actual_model = llm_provider.call_gemini(
                     api_key=gemini_key,
                     system_instruction=system_instruction,
                     user_message=user_message,
                     history=conversation_history,
-                    model_name="gemini-1.5-flash"
+                    model_name=gemini_model
                 )
                 provider_used = "Google Gemini"
-                model_name = "gemini-1.5-flash"
+                model_name = actual_model
             except Exception as e:
-                print(f"[!] Gemini LLM invocation error: {e}")
+                print(f"[!] Gemini LLM invocation error (will try fallback): {e}")
 
-        # 2. Try OpenAI if key configured and Gemini wasn't used
-        openai_key = os.getenv("OPENAI_API_KEY") or settings.OPENAI_API_KEY
+        # 2. Secondary / Fallback: OpenAI
         if not response_text and openai_key:
             try:
                 response_text = llm_provider.call_openai(
@@ -157,10 +198,10 @@ class TherapeuticAgent:
                     system_instruction=system_instruction,
                     user_message=user_message,
                     history=conversation_history,
-                    model_name="gpt-4o-mini"
+                    model_name=openai_model
                 )
                 provider_used = "OpenAI"
-                model_name = "gpt-4o-mini"
+                model_name = openai_model
             except Exception as e:
                 print(f"[!] OpenAI LLM invocation error: {e}")
 
@@ -172,7 +213,9 @@ class TherapeuticAgent:
                 risk_level=risk_level,
                 distortions=distortions,
                 grounding_plan=grounding_plan,
-                emergency_contacts=emergency_contacts
+                emergency_contacts=emergency_contacts,
+                has_name_established=has_name_established,
+                known_name=known_name
             )
 
         # -------------------------------------------------------------
@@ -199,9 +242,15 @@ class TherapeuticAgent:
         risk_level: str,
         distortions: List[Dict[str, str]],
         grounding_plan: Dict[str, Any],
-        emergency_contacts: List[Dict[str, str]]
+        emergency_contacts: List[Dict[str, str]],
+        has_name_established: bool = False,
+        known_name: Optional[str] = None
     ) -> str:
         """Internal Autonomous ReAct Synthesis incorporating CBT reframing."""
+        name_prompt = ""
+        if not has_name_established and risk_level not in ["CRITICAL", "HIGH"]:
+            name_prompt = " By the way, is there a name or nickname you would like me to call you? Sharing is completely optional if you prefer to remain anonymous, but it helps make our conversation feel more personal."
+        greeting = f"Hi {known_name}, " if known_name else ""
         if risk_level == "CRITICAL":
             contact_str = ""
             if emergency_contacts:
@@ -244,19 +293,19 @@ class TherapeuticAgent:
             }.get(emotion, "I can sense the distress you are navigating right now.")
 
             return (
-                f"{base_empathy}{distortion_response} "
-                f"{grounding_plan.get('action_prompt', '')} What is one small thing that could bring a little ease to your body right now?"
+                f"{greeting}{base_empathy}{distortion_response} "
+                f"{grounding_plan.get('action_prompt', '')} What is one small thing that could bring a little ease to your body right now?{name_prompt}"
             )
 
         if emotion == "joy":
             return (
-                "That is wonderful! Taking the time to notice and celebrate uplifting moments strengthens emotional resilience. "
-                "What was the most meaningful part of that experience for you?"
+                f"{greeting}That is wonderful! Taking the time to notice and celebrate uplifting moments strengthens emotional resilience. "
+                f"What was the most meaningful part of that experience for you?{name_prompt}"
             )
 
         return (
-            "Thank you for sharing that with me. I am here with you. "
-            "How has your day been treating you overall, and what would feel most helpful to talk about right now?"
+            f"{greeting}Thank you for sharing that with me. I am here with you. "
+            f"How has your day been treating you overall, and what would feel most helpful to talk about right now?{name_prompt}"
         )
 
 

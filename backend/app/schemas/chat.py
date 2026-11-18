@@ -56,6 +56,7 @@ class MessageHistoryItem(BaseModel):
     timestamp: datetime
     emotion: Optional[str] = None
     risk_level: Optional[str] = None
+    agent_trace: Optional[AgentTraceData] = None
 
 
 class ConversationOut(BaseModel):

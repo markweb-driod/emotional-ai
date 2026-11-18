@@ -15,9 +15,16 @@ export default function AgentThoughtTrace({ trace }) {
         <div className="flex items-center gap-1.5 font-semibold text-[11px] text-teal-800">
           <BrainCircuit className="w-3.5 h-3.5 text-teal-600" />
           <span>Agent Deliberation & Thought Process</span>
-          <span className="ml-1 text-[10px] font-normal px-2 py-0.5 rounded-full bg-teal-100/70 text-teal-700">
-            {trace.model_name || trace.provider_used}
-          </span>
+          {trace.provider_used === 'Google Gemini' ? (
+            <span className="ml-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200 flex items-center gap-1">
+              <Sparkles className="w-2.5 h-2.5 text-blue-600" />
+              Google Gemini ({trace.model_name || 'gemini-2.5-flash'})
+            </span>
+          ) : (
+            <span className="ml-1 text-[10px] font-normal px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-700">
+              {trace.model_name || trace.provider_used}
+            </span>
+          )}
         </div>
         {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
       </button>

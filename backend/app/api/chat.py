@@ -1,6 +1,7 @@
 """Chat endpoints: conversations, messaging, and user well-being insights.
 """
 
+import json
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -98,6 +99,12 @@ def get_conversation_history(
     for m in messages:
         em = m.emotion_result.emotion if m.emotion_result else None
         rl = m.risk_assessment.risk_level if m.risk_assessment else None
+        trace = None
+        if m.metadata_json:
+            try:
+                trace = json.loads(m.metadata_json)
+            except Exception:
+                pass
         items.append(
             MessageHistoryItem(
                 id=m.id,
@@ -105,7 +112,8 @@ def get_conversation_history(
                 content=m.content,
                 timestamp=m.timestamp,
                 emotion=em,
-                risk_level=rl
+                risk_level=rl,
+                agent_trace=trace
             )
         )
 

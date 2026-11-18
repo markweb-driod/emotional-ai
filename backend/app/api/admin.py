@@ -163,9 +163,9 @@ def get_ai_config(admin: User = Depends(get_current_admin)):
 
     active_provider = "Autonomous ReAct Agent (Offline)"
     if gemini_key:
-        active_provider = "Google Gemini (gemini-1.5-flash)"
+        active_provider = f"Google Gemini ({settings.GEMINI_MODEL})"
     elif openai_key:
-        active_provider = "OpenAI (gpt-4o-mini)"
+        active_provider = f"OpenAI ({settings.OPENAI_MODEL})"
 
     return {
         "active_provider": active_provider,
@@ -185,24 +185,37 @@ def update_ai_config(
 ):
     """Allows administrators to configure live API keys for Gemini or OpenAI."""
     import os
-    from app.core.config import settings
+    from app.core.config import settings, BASE_DIR
+    from dotenv import set_key
+
+    env_file = BASE_DIR / ".env"
 
     if "gemini_api_key" in payload and payload["gemini_api_key"]:
         key = payload["gemini_api_key"].strip()
         os.environ["GEMINI_API_KEY"] = key
         settings.GEMINI_API_KEY = key
+        try:
+            if env_file.exists():
+                set_key(str(env_file), "GEMINI_API_KEY", key)
+        except Exception as e:
+            print(f"[!] Could not persist GEMINI_API_KEY to .env: {e}")
 
     if "openai_api_key" in payload and payload["openai_api_key"]:
         key = payload["openai_api_key"].strip()
         os.environ["OPENAI_API_KEY"] = key
         settings.OPENAI_API_KEY = key
+        try:
+            if env_file.exists():
+                set_key(str(env_file), "OPENAI_API_KEY", key)
+        except Exception as e:
+            print(f"[!] Could not persist OPENAI_API_KEY to .env: {e}")
 
     audit = AuditLog(
         user_id=admin.id,
         event_type="ADMIN_AI_CONFIG_UPDATED",
-        details="Updated LLM Provider credentials"
+        details="Updated LLM Provider credentials and persisted to .env"
     )
     db.add(audit)
     db.commit()
 
-    return {"status": "success", "message": "AI configuration updated successfully."}
+    return {"status": "success", "message": "AI configuration updated and saved to .env successfully."}

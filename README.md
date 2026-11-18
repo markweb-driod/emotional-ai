@@ -4,7 +4,11 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg)](https://fastapi.tiangolo.com)
 [![React 19](https://img.shields.io/badge/React-19+-61DAFB.svg)](https://reactjs.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC.svg)](https://tailwindcss.com)
-[![Tests Passing](https://img.shields.io/badge/Tests-14%2F14%20Passed-emerald.svg)](backend/tests/)
+[![Tests Passing](https://img.shields.io/badge/Tests-18%2F18%20Passed-emerald.svg)](backend/tests/)
+
+> **Looking for instructions to run on another computer?**  
+> Check the full [Setup & Device Transfer Guide](SETUP_GUIDE.md) — includes 1-click installer scripts (`setup.bat` / `setup.sh`) and pre-seeded demo accounts.
+
 
 A full-stack, clinically-grounded Conversational AI and Crisis Intervention platform engineered around an **8-Layer Technical Architecture**. 
 
