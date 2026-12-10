@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: emotional-ai-backend
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: PYTHONPATH
+        value: backend
+      - key: DATABASE_URL
+        value: sqlite:////var/data/emotional_ai.db
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PRIMARY_LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
